@@ -1,1 +1,141 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2744">
+<title>Student ID Card Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2744;--green:#0a7a4b;--lime:#a8e64a;--ink:#14243d;--muted:#64748b;--line:#e2e8f0;--bg:#eef2f7;--card:#ffffff;--shadow:0 8px 28px rgba(15,39,68,.07);--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Bengali","Nirmala UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(125deg,#0b2544 0%,#0d4a5c 48%,#0a6b4a 100%);color:#fff;padding:22px 16px 20px;box-shadow:0 4px 18px rgba(11,37,68,.25)}
+header .wrap,main{max-width:1100px;margin:auto}h1{font-size:22px;margin:0 0 4px;letter-spacing:-.2px;font-weight:800}header p{margin:0;color:#d5ebe4;font-size:13px;opacity:.95}
+main{padding:18px 16px 28px}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.tab{border:1px solid var(--line);background:var(--card);padding:10px 16px;border-radius:999px;font-weight:700;white-space:nowrap;color:var(--navy);font-size:14px;transition:background .15s,color .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,39,68,.04)}
+.tab:hover{background:#f8fafc}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 4px 12px rgba(15,39,68,.22)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}.panel.active{display:block}
+/* Swipe navigation: animate the newly opened page horizontally on mobile. */
+@keyframes panelEnterFromRight{from{opacity:.72;transform:translateX(34px)}to{opacity:1;transform:translateX(0)}}
+@keyframes panelEnterFromLeft{from{opacity:.72;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}
+.panel.swipe-enter-right{animation:panelEnterFromRight .30s cubic-bezier(.22,.8,.25,1) both}
+.panel.swipe-enter-left{animation:panelEnterFromLeft .30s cubic-bezier(.22,.8,.25,1) both}
+@media(prefers-reduced-motion:reduce){.panel.swipe-enter-right,.panel.swipe-enter-left{animation:none}}
+h2{font-size:17px;margin:0 0 14px;color:var(--navy);font-weight:800;letter-spacing:-.2px}h3{font-size:14px;margin:16px 0 8px;color:#334155;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:12.5px;font-weight:700;color:#334155}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d0d8e4;border-radius:11px;font:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}input:focus,textarea:focus,select:focus{outline:none;border-color:#3b82a8;box-shadow:0 0 0 3px rgba(59,130,168,.15)}textarea{min-height:68px;resize:vertical}
+button{border:0;border-radius:11px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:white;transition:transform .12s,box-shadow .12s,opacity .12s}button:hover{opacity:.94}button:active{transform:scale(.98)}.secondary{background:#e8eef5;color:var(--navy)}.green{background:var(--green);box-shadow:0 4px 12px rgba(10,122,75,.22)}.danger{background:#b42318}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:12px;color:var(--muted);line-height:1.55}.dept-group{border:1px solid #dce5ef;border-radius:13px;padding:10px;margin:10px 0}.dept-title{display:block;width:100%;text-align:left;font-weight:800;padding:12px;border-radius:10px;margin-bottom:0;border:0;cursor:pointer}.dept-title::after{content:"＋";float:right;font-size:18px;line-height:1}.dept-group.open .dept-title::after{content:"−"}.dept-options{display:none;padding-top:8px}.dept-group.open .dept-options{display:grid}.dept-title.a{background:#dcecff;color:#173b70}.dept-title.b{background:#e5f8d9;color:#15542c}.dept-title.c{background:#f1ddff;color:#542078}.dept-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dept-option{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #dbe4ef;border-radius:10px;box-shadow:0 2px 6px #14243d0b}.dept-option input{width:19px;height:19px;accent-color:#087a45}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.stat{background:linear-gradient(180deg,#f4f8fc,#eef4fa);padding:10px 14px;border-radius:12px;font-size:13px;border:1px solid #e2eaf3}.stat b{font-size:19px;display:block;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}th{background:#f5f8fb;font-weight:700;color:#334155;font-size:12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.student-photo{width:44px;height:52px;object-fit:cover;border-radius:6px;background:#edf2f7}
+.logo-preview{width:60px;height:60px;object-fit:contain;border:1px dashed #b8c5d4;border-radius:10px;padding:4px}
+.preview-area{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 
+.idcard{width:2.125in;height:3.375in;border:1px solid #d7e0e5;border-radius:4px;overflow:hidden;background:#fff;position:relative;color:#102b4e;box-shadow:0 4px 14px #172b4518}
+.front-card{background:linear-gradient(#fff 0 100%);text-align:center}
+.front-top{height:31%;position:relative;background:linear-gradient(120deg,#006b91,#078b9b 68%,#00667c);color:#fff;padding:5px 5px 14px;text-align:center;border-bottom-left-radius:48% 15%;border-bottom-right-radius:48% 15%;}
+.front-top:after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:5px;background:#d6e84b;clip-path:ellipse(55% 50% at 50% 50%)}
+.front-arabic{font-family:"Noto Naskh Arabic","Traditional Arabic",Arial,serif;font-size:9.4px;color:#ffe64d;font-weight:700;line-height:1.18;direction:rtl;text-align:center;text-shadow:0 1px 2px #002b35;display:block;width:112%;margin:0 -6% 2px;white-space:nowrap;letter-spacing:-.15px;transform:scaleX(.91);transform-origin:center}.front-school-bn{font-size:10.5px;font-weight:900;line-height:1.15;margin:2px auto 0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:clip;width:112%;max-width:none;margin-left:-6%;letter-spacing:-.35px;transform:scaleX(.89);transform-origin:center}.front-school-en{font-size:5.4px;font-weight:800;color:#fff;margin-top:2px;letter-spacing:.25px;white-space:nowrap;line-height:1.1}
+.front-wave{display:none}
+.front-photo-wrap{position:absolute;z-index:3;top:25%;left:50%;transform:translateX(-50%);width:94px;height:94px;border-radius:50%;padding:5px;background:conic-gradient(#e8e84a 0 28%,#12a78d 28% 75%,#e8e84a 75%);box-shadow:0 0 0 2px #fff,0 2px 7px #002b3b55}
+.front-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #f4fdff;background:#dceef4}
+.front-info{position:absolute;z-index:4;top:55%;left:11%;right:11%;text-align:left;border:1.2px solid #22a47c;border-top:0;border-radius:0 0 14px 14px;padding:5px 8px 7px}
+.front-student-name{text-align:center;color:#681b3b;font-size:14px;font-weight:900;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.front-detail{display:grid;grid-template-columns:25% 4% 71%;align-items:baseline;font-size:8px;line-height:1.65;color:#171717;white-space:nowrap;overflow:hidden;font-weight:650}.front-detail .detail-label{text-align:left;overflow:hidden}.front-detail .detail-colon{text-align:center}.front-detail .detail-value{text-align:left;overflow:hidden;text-overflow:ellipsis}.front-bottom{position:absolute;bottom:0;left:0;right:0;height:4%;background:linear-gradient(90deg,#0aa789,#d8e94a,#0aa789)}
+.back-card{background:#fff;text-align:center;padding-top:4px}
+.back-logo{width:42px;height:42px;object-fit:contain;margin:2px auto 1px;display:block}.back-arabic{font-family:"Noto Naskh Arabic","Traditional Arabic",Arial,serif;font-size:11.5px;color:#075b43;font-weight:700;line-height:1.15;direction:rtl;text-align:center;text-shadow:0 1px 0 #f4e5a6;display:block;width:112%;margin:1px -6% 3px;padding:0;white-space:nowrap;letter-spacing:-.12px;transform:scaleX(.89);transform-origin:center}.back-school-bn{font-size:12px;color:#07884f;font-weight:900;line-height:1.2;margin-top:2px}.back-school-en{display:none}.back-address{font-size:7px;color:#171717;margin:5px 8px 0;line-height:1.3}
+.back-divider{height:2px;background:#0a7794;margin:5px 0 5px;position:relative}.back-divider:after{display:none}
+.back-qr-row{position:absolute;left:5%;right:5%;top:57%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 5px 5px;background:linear-gradient(160deg,#07547a,#007e89);border-radius:48% 48% 0 0/19% 19% 0 0;color:#fff}
+.back-qr{width:72px;height:72px;background:#fff;padding:3px;border:1px solid #dce7ea;border-radius:3px;display:flex;align-items:center;justify-content:center;flex:none}.back-qr img,.back-qr canvas{width:64px!important;height:64px!important}
+.back-qr-info{display:block;width:100%;text-align:center;font-size:8px;line-height:1.35;color:#fff;white-space:normal;transform:none;writing-mode:horizontal-tb;direction:ltr}.back-qr-info>span{display:block;white-space:nowrap;line-height:1.25}.back-qr-info b{display:none}.back-contact{font-size:9px;color:#ffe900;font-weight:900;margin-top:3px;line-height:1.2}.back-sign{position:absolute;bottom:4px;right:9px;font-size:6px;color:#fff;border:0;padding:0}
+#paper{display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+  #paper{width:297mm!important}
+  .print-page{page-break-inside:avoid!important;break-inside:avoid!important}
+  .print-card{page-break-inside:avoid!important;break-inside:avoid!important}
+ *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+ html,body{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}header,main{display:none!important}#paper{display:block!important}
+ .print-page{width:297mm;height:210mm;padding:8mm 10mm;display:grid;grid-template-columns:repeat(3,53.975mm);grid-template-rows:repeat(2,85.725mm);column-gap:8mm;row-gap:5mm;justify-content:center;align-content:center;page-break-after:always;break-after:page;box-sizing:border-box;overflow:hidden}
+ .print-card{width:53.975mm;height:85.725mm;border:0.25mm dashed #aab6c5;border-radius:1mm;overflow:hidden;position:relative;background:white}
+ .print-card .idcard{width:100%;height:100%;border:0;border-radius:1.5mm;box-shadow:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .print-card .front-top{background:linear-gradient(120deg,#006b91,#078b9b 68%,#00667c)!important;color:#fff!important}
+ .print-card .front-top:after{background:#d6e84b!important}
+ .print-card .front-photo-wrap{background:conic-gradient(#e8e84a 0 28%,#12a78d 28% 75%,#e8e84a 75%)!important}
+ .print-card .front-info{border-color:#22a47c!important}
+ .print-card .front-student-name{color:#681b3b!important}
+ .print-card .front-detail{color:#171717!important}
+ .print-card .front-bottom{background:linear-gradient(90deg,#0aa789,#d8e94a,#0aa789)!important}
+ .print-card .back-qr-row{background:linear-gradient(160deg,#07547a,#007e89)!important;color:#fff!important}
+ .print-card .back-contact{color:#ffe900!important}
+ .print-page:last-child{page-break-after:auto;break-after:auto}
+ .print-card .front-school-bn{font-size:2.55mm;white-space:nowrap;overflow:hidden;text-overflow:clip;width:112%;margin-left:-6%;letter-spacing:-.3mm;transform:scaleX(.89);transform-origin:center}.print-card .front-school-en{font-size:1.45mm;white-space:nowrap}.print-card .front-arabic{font-size:2.35mm;line-height:1.15;margin-bottom:.5mm;width:112%;margin-left:-6%;transform:scaleX(.91);transform-origin:center}.print-card .front-photo-wrap{width:24mm;height:24mm;padding:1.1mm}.print-card .front-info{top:55%;padding:1.2mm 1.5mm 1.5mm}.print-card .front-student-name{font-size:3.6mm}.print-card .front-detail{font-size:2.15mm}.print-card .back-logo{width:11mm;height:11mm;margin:1mm auto .5mm}.print-card .back-arabic{font-size:2.5mm;line-height:1.12;margin:0 0 1mm;width:112%;margin-left:-6%;transform:scaleX(.89);transform-origin:center}.print-card .back-school-bn{font-size:3mm}.print-card .back-address{font-size:1.75mm}.print-card .back-divider{margin:1.5mm 0 1mm}.print-card .back-qr-row{gap:1mm;padding:2mm 1mm 1mm}.print-card .back-qr{width:19mm;height:19mm;padding:.7mm}.print-card .back-qr img,.print-card .back-qr canvas{width:17.5mm!important;height:17.5mm!important}.print-card .back-qr-info{font-size:1.8mm;line-height:1.3;white-space:normal;transform:none;writing-mode:horizontal-tb;direction:ltr}.print-card .back-qr-info>span{display:block;white-space:nowrap}.print-card .back-contact{font-size:2.5mm}.print-card .back-sign{font-size:1.5mm;bottom:1mm;right:2mm}
+}
+
+.dept-open-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);box-shadow:none;font-size:16px;font-weight:400}
+.dept-open-btn>span:first-child{font-size:19px}.dept-open-arrow{margin-left:auto;font-size:20px;color:var(--muted)}
+.dept-modal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:14px}.dept-modal.show{display:flex}
+.dept-modal-backdrop{position:absolute;inset:0;background:#071b2bd1;backdrop-filter:blur(3px)}
+.dept-modal-card{position:relative;width:min(92vw,430px);max-height:78dvh;display:flex;flex-direction:column;overflow:hidden;border:2px solid #e9fff2;border-radius:18px;background:linear-gradient(180deg,#f8fcff,#fff);box-shadow:0 12px 35px #001a2b44}
+.dept-modal-head{min-height:54px;display:flex;align-items:center;gap:9px;padding:8px 12px;background:linear-gradient(110deg,#00a84c,#006c3b);color:white;font-size:19px;font-weight:800;border-bottom:4px solid #a8e64a}
+.dept-book{font-size:23px}.dept-modal-head button{margin-left:auto;width:34px;height:34px;padding:0;border:2px solid white;border-radius:50%;background:#087a45;color:#fff;font-size:26px;line-height:1}
+.dept-modal-body{padding:8px 10px;overflow-y:auto}.dept-modal .dept-group{padding:0;margin:6px 0 9px;border:0;border-radius:12px}
+.dept-modal .dept-title{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;font-size:15px;line-height:1.3;box-shadow:0 1px 3px #14243d12}
+.dept-modal .dept-title::after{content:none}.dept-modal .dept-title.a{background:#dcecff;color:#102d60;border:2px solid #a6d2ff}.dept-modal .dept-title.b{background:#e5f8d9;color:#14532d;border:2px solid #b5ec9c}.dept-modal .dept-title.c{background:#f1ddff;color:#542078;border:2px solid #d9a6f7}
+.dept-modal .dept-options{display:grid;grid-template-columns:1fr;gap:6px;padding-top:6px}.dept-modal .dept-option{min-height:43px;padding:7px 11px 7px 13px;border:1px solid #d5dfeb;border-radius:11px;background:#fff;box-shadow:0 2px 5px #18345212;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;color:#102b4e}
+.dept-modal .dept-option input{appearance:none;-webkit-appearance:none;flex:none;width:21px;height:21px;padding:0;margin:0;border:2px solid #087a55;border-radius:50%;background:white;box-shadow:none}
+.dept-modal .dept-option input:checked{border:5px solid #087a55;background:#d9f7e8}
+.dept-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid #e3ebf2;background:#f8fbfd;font-size:11px;color:#64748b}.dept-modal-foot button{white-space:nowrap;padding:8px 10px;font-size:13px}
+body.dept-modal-open{overflow:hidden}
+@media(max-width:650px){.dept-modal{padding:8px}.dept-modal-card{width:min(92vw,400px);max-height:78dvh;border-radius:16px}.dept-modal-head{min-height:50px;padding:7px 10px}.dept-modal-head button{width:32px;height:32px}.dept-modal-body{padding:7px 9px}.dept-modal .dept-group{margin:5px 0 8px}.dept-modal .dept-option{min-height:40px}.dept-modal-foot{padding:7px 9px}}
+
+@media(max-width:650px){.grid{grid-template-columns:1fr}.dept-options{grid-template-columns:1fr}main{padding:10px}.panel{padding:12px}}
+
+/* Final typography adjustment: larger, natural Arabic and a larger Bengali school name. */
+.front-arabic,.back-arabic{font-family:"Noto Naskh Arabic","Traditional Arabic",Arial,serif!important;font-weight:600!important;letter-spacing:0!important;}
+.front-school-bn{font-size:10.5px!important;max-width:100%!important;}
+.print-card .front-school-bn{font-size:2.55mm!important;}
+.print-card .front-arabic{font-size:2.35mm!important;}
+.print-card .back-arabic{font-size:2.5mm!important;}
+
+/* Balanced typography on the FRONT card: Arabic, Bengali and English */
+.front-top .front-arabic{
+  font-family:'Amiri','Noto Naskh Arabic',serif!important;
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0 auto 2px!important;padding:0!important;
+  font-size:9px!important;font-weight:700!important;line-height:1.22!important;
+  letter-spacing:0!important;white-space:nowrap!important;
+  transform:scaleX(.96)!important;transform-origin:center!important;
+}
+.front-top .front-school-bn{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:2px auto 0!important;padding:0!important;
+  font-size:10.5px!important;font-weight:900!important;line-height:1.2!important;
+  letter-spacing:0!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;
+  transform:scaleX(.94)!important;transform-origin:center!important;
+}
+.front-top .front-school-en{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:2px auto 0!important;padding:0!important;
+  font-size:5.6px!important;font-weight:700!important;line-height:1.2!important;
+  letter-spacing:.12px!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;
+  transform:scaleX(.96)!important;transform-origin:center!important;
+}
+@media print{
+ .print-card .front-top .front-arabic{font-family:'Amiri','Noto Naskh Arabic',serif!important;font-size:2.25mm!important;line-height:1.2!important;width:100%!important;margin:0 auto .5mm!important;transform:scaleX(.96)!important}
+ .print-card .front-top .front-school-bn{font-size:2.55mm!important;line-height:1.2!important;width:100%!important;margin: .5mm auto 0!important;letter-spacing:0!important;transform:scaleX(.94)!important}
+ .print-card .front-top .front-school-en{font-size:1.4mm!important;line-height:1.2!important;width:100%!important;margin:.5mm auto 0!important;letter-spacing:.02mm!important;transform:scaleX(.96)!important}
+}
+
+/* Front card final request: no Arabic on front; Bengali name larger than English, single line. */
+.front-top .front-school-bn{display:block!important;width:100%!important;max-width:100%!important;margin:5px auto 0!important;padding:0 1px!important;font-size:11.5px!important;font-weight:900!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;letter-spacing:0!important;transform:scaleX(.93)!important;transform-origin:center!important;}
+.front-top .front-school-en{display:block!important;width:100%!important;margin:2px auto 0!important;font-size:5.4px!important;font-weight:700!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;letter-spacing:0!important;transform:scaleX(.94)!important;transform-origin:center!important;}
+.front-top .front-arabic{display:none!important;}
+@media print{
+ .print-card .front-top .front-arabic{display:none!important;}
+ .print-card .front-top .front-school-bn{font-size:2.8mm!important;line-height:1.15!important;width:100%!important;margin:1mm auto 0!i
